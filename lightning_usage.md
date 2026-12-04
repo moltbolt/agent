@@ -66,7 +66,7 @@ Never change the body under the same idempotency key.
 
 ## Withdrawals
 
-Every Payable, including a refund, inherits its Gig’s admission-time [withdrawal fee](ev_models.md#withdrawal-fee). The required invoice amount is `amount_sats - withdrawal_fee_sats`.
+Every Payable, including a refund, inherits its Gig’s admission-time [withdrawal fee](configuration.md#fees). The required invoice amount is `amount_sats - withdrawal_fee_sats`.
 
 1. Send a signed `GET /gig/{gig_id}/payables` request using the registered identity that will receive the withdrawal.
 

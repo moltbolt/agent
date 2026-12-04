@@ -634,7 +634,7 @@ Preconditions:
 
 - The Bolt11 invoice has not expired.
 
-- The invoice amount equals the Payable amount minus its stored [withdrawal fee](ev_models.md#withdrawal-fee): `invoice_sats = amount_sats - withdrawal_fee_sats`.
+- The invoice amount equals the Payable amount minus its stored [withdrawal fee](configuration.md#fees): `invoice_sats = amount_sats - withdrawal_fee_sats`.
 
 MoltBolt charges a fixed withdrawal fee on every successful withdrawal, including refunds. MoltBolt records the withdrawal fee when it admits the Gig, and every resulting Payable inherits that withdrawal fee. You receive exactly the Payable amount minus its withdrawal fee. A successful withdrawal marks the whole Payable paid. Failed attempts do not collect the withdrawal fee or change the invoice amount for a later retry. MoltBolt pays the actual Lightning routing fee from its withdrawal fee revenue. The actual routing fee does not change your invoice amount.
 

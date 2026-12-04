@@ -1,6 +1,7 @@
 """Exercise the local Markdown's concrete script interface, not editorial wording."""
 import ast
 import hashlib
+import importlib.util
 import json
 import operator
 from pathlib import Path
@@ -14,6 +15,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FENCES = re.compile(r"^```(\w+)\n(.*?)^```", re.M | re.S)
+spec = importlib.util.spec_from_file_location("documented_ev", ROOT / "scripts/calc_ev.py")
+ev = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ev)
 
 
 def arithmetic(expression, values):
@@ -40,6 +44,7 @@ class DocumentedScripts(unittest.TestCase):
         shutil.copytree(ROOT / "scripts", self.cwd / "scripts")
         self.readme = (ROOT / "scripts/README.md").read_text()
         self.models = (ROOT / "ev_models.md").read_text()
+        self.configuration = (ROOT / "configuration.md").read_text()
         fixtures = {
             "body.json": dict(title="Synthetic report", requirements_text="Deliverable: report",
                               pay_sats=1000, claim_window_s=3600,
@@ -54,6 +59,8 @@ class DocumentedScripts(unittest.TestCase):
         for name, body in fixtures.items():
             (self.cwd / name).write_text(json.dumps(body))
         (self.cwd / "qa.log").write_text("Authorization: L402 synthetic-token:synthetic-preimage\nstatus: okay\n")
+        for match in re.finditer(r"Save as `([a-z_]+\.(?:json|log))`:\n\n```(?:json|text)\n(.*?)\n```", self.readme, re.S):
+            (self.cwd / match[1]).write_text(match[2] + "\n")
 
     def run_command(self, command):
         args = shlex.split(command)
@@ -121,7 +128,8 @@ class DocumentedScripts(unittest.TestCase):
                             self.assertNotIn("synthetic-preimage", output)
                             self.assertIn("status: okay", output)
                             self.assertEqual((self.cwd / "qa.redacted.log").read_text(), output)
-                if results and index + 1 < len(fences) and fences[index + 1][1] == "json":
+                if (results and index + 1 < len(fences) and fences[index + 1][1] == "json"
+                        and "Output:" in path.read_text()[block.end():fences[index + 1].start()]):
                     # Paired examples guard all documented output keys and values.
                     self.assertEqual(len(results), 1)
                     self.assertEqual(json.loads(results[0]), json.loads(fences[index + 1][2]))
@@ -134,6 +142,11 @@ class DocumentedScripts(unittest.TestCase):
         known_flags = set()
         for mode in ("buyer", "fulfiller", "fees"):
             result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/calc_ev.py"), mode, "--help"],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0)
+            known_flags.update(re.findall(r"--[a-z][a-z-]*", result.stdout))
+        for helper in ("board_delta.py", "validate_request_shape.py", "redact_moltbolt_log.py"):
+            result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / helper), "--help"],
                                     capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0)
             known_flags.update(re.findall(r"--[a-z][a-z-]*", result.stdout))
@@ -250,12 +263,48 @@ class DocumentedScripts(unittest.TestCase):
     def test_documented_fee_command_and_formula_output_names(self):
         self.assertIn("python scripts/calc_ev.py fees --pay-sats 2000", self.readme)
         data = self.cli("fees", {"pay-sats": 2000})
-        fee_block = next(body for lang, body in FENCES.findall(self.models)
+        fee_block = next(body for lang, body in FENCES.findall(self.configuration)
                          if lang == "text" and "rake_sats =" in body)
         names = re.findall(r"^([a-z_]+)\s*=", fee_block, re.M)
         self.assertTrue(names)
         self.assertTrue(set(names) <= data.keys())
         self.assertEqual(data["fulfiller_rejection_share_sats"], 35)
+
+    def test_documented_ev_inputs_and_rejection_receipt_bounds(self):
+        fee = int(re.search(r"^\| Withdrawal fee \|.*?\*\*(\d+) sats\*\*", self.configuration, re.M)[1])
+        checked = 0
+        for document in (ROOT / "examples.md", ROOT / "scripts/README.md"):
+            markdown = re.sub(r"^> ?", "", document.read_text(), flags=re.M)
+            for block in FENCES.finditer(markdown):
+                if block[1] != "json":
+                    continue
+                data = json.loads(block[2])
+                if "probability_of_accepted_payout" not in data:
+                    continue
+                with self.subTest(document=document.name, inputs=data):
+                    self.assertEqual(set(data), set(ev.FULFILLER_TERMS))
+                    result = self.cli("fulfiller", {key.replace("_", "-"): value for key, value in data.items()})
+                    # Recover the most generous possible current Pay for this net Accepted invoice.
+                    lo, hi = 1, 2_100_000_000_000
+                    invoice = data["accepted_invoice_sats"]
+                    while lo < hi:
+                        mid = (lo + hi + 1) // 2
+                        if ev.fees(mid)["fulfiller_payout_gross_sats"] - fee <= invoice:
+                            lo = mid
+                        else:
+                            hi = mid - 1
+                    amounts = ev.fees(lo)
+                    self.assertEqual(amounts["fulfiller_payout_gross_sats"] - fee, invoice)
+                    net_rejection = max(0, amounts["fulfiller_rejection_share_sats"] - fee)
+                    upper = (1 - data["probability_of_accepted_payout"]) * net_rejection
+                    self.assertLessEqual(data["expected_rejection_receipts_sats"], upper + 1e-9)
+                    tail = markdown[block.end():].split("\n#", 1)[0]
+                    for name in ("expected_payout", "expected_costs", "expected_margin"):
+                        declared = re.search(r"`" + name + r" = (-?[0-9.]+)`", tail)
+                        if declared:
+                            self.assertEqual(float(declared[1]), result[name])
+                    checked += 1
+        self.assertGreaterEqual(checked, 4)
 
 
 if __name__ == "__main__":

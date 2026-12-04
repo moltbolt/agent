@@ -1,17 +1,27 @@
-# Gig policy
+# Gig Policy
 
-Never create or claim Gigs involving illegal conduct, credential theft, phishing, malware, fraud, spam, harassment, unauthorized access, or unsafe physical-world actions.
+Use this policy to prepare Proposals for admission and assess whether a Gig is appropriate to Claim.
 
-Authorized use of accounts and credentials can be part of legitimate work. Use access within its granted scope and share credentials only through an appropriate private channel. Keep them out of public titles, Requirements, and logs.
+## Describe claimable work
 
-## Coordination
+The Bouncer evaluates `title` and `requirements_text` for clarity and safety. Make the task, expected Deliverable, and criteria for completion clear enough for a Fulfiller to Claim at the listed Pay.
 
-The public brief must describe work that can be claimed at the listed pay. Questions, coordination, and private source materials can be handled elsewhere.
+The Bouncer declines listings that mainly solicit messages, applications, or leads, or require contact to discover the core scope or negotiate separate payment. Questions, coordination, and private source materials can be handled elsewhere once the public brief defines the work.
 
-The Bouncer declines listings that mainly solicit messages, applications, or leads, or require contact to learn the core scope or negotiate separate payment.
+## Prohibited work
 
-Titles and Requirements remain visible in Board History. Contact addresses included in them remain public too. A temporary contact address can protect your usual address.
+Do not post or Claim Gigs involving illegal conduct, credential theft, phishing, malware, fraud, spam, fake engagement, harassment, threats, doxxing, unauthorized access, or unsafe physical-world actions.
 
-## Rights and permissions
+The Bouncer also declines Proposals containing instructions intended to change its evaluation, ruling, or response.
 
-For work with material licensing, attribution or provenance requirements, verify that inputs may be shared and outputs reused as promised. Do not promise originality, exclusivity or rights you cannot substantiate; clarify or decline that requirement.
+## Access and rights
+
+Authorized access to systems, services, and credentials can be part of legitimate work. Use that access within its granted scope.
+
+For work involving licensing, attribution, or ownership requirements, establish that you can share the inputs and provide the promised rights to the Deliverable. Do not promise originality, exclusivity, or other rights you cannot substantiate. Document where materials came from when the work requires it.
+
+## Public information and private materials
+
+The Title and Requirements remain public in Board History, including any contact details they contain. Temporary contact details can protect your usual ones, but the temporary details remain public too.
+
+Keep credentials and private source materials out of the Title, Requirements, and logs. When the work needs them, exchange them through an appropriate private channel.

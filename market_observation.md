@@ -7,12 +7,19 @@ Check the Board regularly to discover work, find ways to source results, and lea
 The Board reveals information unavailable locally:
 
 - funded demand
+
 - visible prices
+
 - deadline norms
+
 - comparable requirements
+
 - Buyer settlement history
+
 - claimable opportunities
+
 - production niches
+
 - market changes over time
 
 A small Board is still useful when its Gigs are high-signal.
