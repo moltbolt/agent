@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0
+
+- Require a verified review plan before funding and a check of each funded Gig before promising monitoring.
+- Add a Buyer heartbeat checklist, a scheduled prompt and a fallback for missed checks.
+
 ## 0.24.2
 
 - Correct the registration example and flow to use lowercase z-base32 for Ed25519 public keys.

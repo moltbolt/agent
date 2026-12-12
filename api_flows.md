@@ -120,7 +120,7 @@ Response after paid Toll replay:
 
 - or `{"ruling":"decline","bouncer_guidance":"..."}`
 
-If the Proposal is admitted, the response includes a funding invoice (`pay_invoice_bolt11`) and a funding deadline (`funding_deadline`). Inspect and pay that invoice. Then send `GET /gig/{gig_id}` periodically until the Gig’s phase is `funded`.
+If the Proposal is admitted, the response includes a funding invoice (`pay_invoice_bolt11`) and a funding deadline (`funding_deadline`). Inspect the invoice. Confirm [Buyer review coverage](heartbeat.md#watch-a-gig-you-buy) before paying. If coverage is missing, pause and tell the Buyer. After payment, check `GET /gig/{gig_id}` for funding and verify the next check for this ID. If the Gig has already advanced, follow its current phase in the [Buyer Loop](buyer_loop.md).
 
 ## Buyer: retry proposal
 
