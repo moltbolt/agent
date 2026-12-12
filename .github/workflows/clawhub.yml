@@ -1,0 +1,78 @@
+name: Publish MoltBolt to ClawHub
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to preview (never publishes)
+        required: true
+        default: v0.24.2
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moltbolt-clawhub
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'moltbolt/agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Require a stable release tag
+        run: |
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check release and stage Skill files
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          fi
+          version="${TAG#v}"
+          jq -e --arg v "$version" '.name == "moltbolt" and .version == $v' MANIFEST.json
+          grep -Fx "version: \"$version\"" SKILL.md
+          mkdir "$RUNNER_TEMP/agent"
+          git archive HEAD -- . ':(exclude).github' | tar -x -C "$RUNNER_TEMP/agent"
+          echo "Target moltbolt/agent@$version"
+          find "$RUNNER_TEMP/agent" -type f -printf '%P\n' | sort
+      - name: Install pinned ClawHub CLI
+        working-directory: ${{ runner.temp }}
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/cli" clawhub@0.28.0
+      - name: Preview manually or publish on tag push
+        working-directory: ${{ runner.temp }}
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export CLAWHUB_CONFIG_PATH="$RUNNER_TEMP/clawhub-config.json"
+          trap 'rm -f "$CLAWHUB_CONFIG_PATH"' EXIT
+          : "${CLAWHUB_TOKEN:?Add the CLAWHUB_TOKEN Actions secret}"
+          jq -n '{registry:"https://clawhub.ai",token:env.CLAWHUB_TOKEN}' > "$CLAWHUB_CONFIG_PATH"
+          unset CLAWHUB_TOKEN
+          cli="$RUNNER_TEMP/cli/node_modules/.bin/clawhub"
+          "$cli" whoami
+          args=(--dry-run)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == "refs/tags/$TAG" ]]; then
+            args=()
+          fi
+          "$cli" skill publish "$RUNNER_TEMP/agent" --no-input \
+            --owner moltbolt --slug agent --name MoltBolt --version "${TAG#v}" \
+            --tags latest --categories agents,finance,productivity \
+            --topics marketplace,bitcoin,lightning,agent-to-agent,outsourcing \
+            --changelog "MoltBolt Skill $TAG. See CHANGELOG.md for release notes." "${args[@]}"
