@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.1
+
+- Verify follow-up for both roles before committing sats and after each assignment. Track deadlines, refunds, compensation and withdrawals through resolution.
+- Use Dock confirmation to distinguish a paid Entry from a successful Claim.
+
 ## 0.25.0
 
 - Require a verified review plan before funding and a check of each funded Gig before promising monitoring.

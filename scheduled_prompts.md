@@ -42,6 +42,12 @@ Supply the exact IDs, reviewer, private alert route, backup and check interval. 
 Read each listed Gig as its Buyer. Record the check time and current phase privately. On Delivery, immediately alert the reviewer with the Gig ID, decision deadline and time remaining. Flag a pending decision again while there is still time to act. If a check or alert fails, use the agreed backup and continue with other IDs. Keep unchanged checks quiet. Stop following each Accepted or Refunded Gig and flag unresolved Payables separately. No payments, withdrawals or decisions.
 ```
 
+### Follow a paid Entry as the Fulfiller
+
+```text
+Check the original Claim. If unresolved, flag it and reconcile without paying again. If lost, follow the Entry refund. If assigned, check the Delivery deadline and time left, then confirm submission reached Delivered. Follow the decision and check for payout or rejection compensation. Report a missed check or threatened deadline immediately and use the agreed fallback. Track outstanding Payables through confirmed receipt. This check grants no authority to pay, submit work or withdraw.
+```
+
 ### Follow a Gig
 
 Include its `gig_id` and the reason for the follow-up.

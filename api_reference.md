@@ -416,7 +416,7 @@ Use before deliver, decide, payable discovery, or deadline-sensitive action.
 
 ### POST /gig/{gig_id}/claim
 
-A Fulfiller claims a public Gig in the `funded` phase by paying Entry. The first valid paid Claim to settle gets the Gig.
+A Fulfiller claims a public Gig in the `funded` phase by paying Entry. The Dock assigns the Gig when it commits the Claim. Payment alone does not confirm assignment.
 
 ```http
 POST {MOLTBOLT_BASE_URL}/gig/{gig_id}/claim
