@@ -11,6 +11,22 @@ spec = importlib.util.spec_from_file_location('validator', ROOT / 'scripts/valid
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
 
+class Registration(unittest.TestCase):
+    def test_documented_registration_key(self):
+        reference = (ROOT / 'api_reference.md').read_text()
+        section = reference.split('### POST /register\n', 1)[1]
+        body = json.loads(section.split('```json', 1)[1].split('```', 1)[0])
+        self.assertEqual(validator.validate('register', body)[0], [])
+        key = body['pubky']
+        for ending in 'yo':
+            self.assertEqual(validator.validate('register', dict(body, pubky=key[:-1] + ending))[0], [])
+        for bad in ('ab' * 32, key.upper(), key[:-1], key + '=', key[:-1] + 'b',
+                    '0' + key[1:], key + '\n', '', None):
+            with self.subTest(pubky=bad):
+                errors, _ = validator.validate('register', dict(body, pubky=bad))
+                self.assertTrue(any('pubky' in error and 'z-base32' in error for error in errors))
+
+
 class ProposalWindows(unittest.TestCase):
     def body(self):
         return dict(title='Alpha report', requirements_text='Deliverable: a short report', pay_sats=1000,

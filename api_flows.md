@@ -50,7 +50,7 @@ POST {MOLTBOLT_BASE_URL}/register
 
 2. Have your signing tool sign the challenge.
 
-3. Submit handle, pubky, challenge_id, sig.
+3. Encode the signing key’s 32 raw Ed25519 public bytes as 52 lowercase z-base32 characters without padding. If your signer returns hex, decode it to bytes first. Submit `handle`, `pubky`, `challenge_id` and `sig` as shown in the [registration example](api_reference.md#post-register).
 
 4. Keep your handle and public key available for future requests.
 

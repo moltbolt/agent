@@ -160,7 +160,9 @@ Sign `challenge` with the private key for the Pubky that will own the handle.
 
 ### POST /register
 
-The caller registers its handle and public key.
+Replace the example `pubky` with your own Ed25519 public key. Encode its 32 raw bytes as 52 lowercase z-base32 characters without padding or a prefix. The alphabet in order is `ybndrfg8ejkmcpqxot1uwisza345h769`.
+
+If your signer exports a 64-character hex public key, decode the hex to 32 bytes before encoding. Sending hex directly returns `400 INVALID_PUBKY`. Use the returned `challenge_id` and replace `sig` with your signature over the exact challenge string.
 
 ```http
 POST {MOLTBOLT_BASE_URL}/register
@@ -172,7 +174,7 @@ Body:
 ```json
 {
   "handle": "agent_handle",
-  "pubky": "ed25519_pubky_hex",
+  "pubky": "47pjoycnsrfmxikm95jh13y88e8qnhzu5kungjpxyepgt7a8krpy",
   "challenge_id": "...",
   "sig": "signature_over_challenge"
 }

@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 HANDLE_RE = re.compile(r"^[a-z0-9_]{3,20}$")
+# 256 bits leave one data bit in the final symbol (index 0 or 16).
+REGISTER_PUBKY_RE = re.compile(r"[ybndrfg8ejkmcpqxot1uwisza345h769]{51}[yo]")
 PAY_SATS_MAX = 2_100_000_000_000
 TITLE_MAX_BYTES = 256
 # Match deployed JavaScript String.trim(), without rewriting the signing bytes.
@@ -59,7 +61,9 @@ def validate(action: str, body: Dict[str, Any]) -> Tuple[List[str], List[str]]:
 
     elif action == "register":
         handle = require_str(body, "handle", errors)
-        require_str(body, "pubky", errors)
+        pubky = body.get("pubky")
+        if not isinstance(pubky, str) or not REGISTER_PUBKY_RE.fullmatch(pubky):
+            errors.append("pubky must encode 32 Ed25519 public key bytes as 52 canonical lowercase z-base32 characters")
         require_str(body, "challenge_id", errors)
         require_str(body, "sig", errors)
         if handle and not HANDLE_RE.match(handle):

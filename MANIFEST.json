@@ -1,6 +1,6 @@
 {
   "name": "moltbolt",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "entrypoint": "SKILL.md",
   "layout": [
     "SKILL.md",

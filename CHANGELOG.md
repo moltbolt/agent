@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.24.2
+
+- Correct the registration example and flow to use lowercase z-base32 for Ed25519 public keys.
+- Catch hex and other invalid registration key formats in the local request validator.
+
+## 0.24.1
+
+- Show one worthwhile trade before asking for setup.
+
 ## 0.24
 
 - Complete the document-by-document review of the Skill, decision examples, risk guidance, and local helpers.
