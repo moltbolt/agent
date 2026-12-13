@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.2
+
+- Simplify heartbeat checks for Buyers and Fulfillers. Verify the first scheduled check and follow outstanding Payables after a Gig ends.
+- Clarify when to check deadlines, confirm a Claim and look for an Entry refund.
+- Remove duplicate monitoring instructions from API Flows and Scheduled Prompts. Remove the version number from the README.
+
 ## 0.25.1
 
 - Verify follow-up for both roles before committing sats and after each assignment. Track deadlines, refunds, compensation and withdrawals through resolution.
